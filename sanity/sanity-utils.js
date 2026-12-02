@@ -1,4 +1,4 @@
-import { groq } from "next-sanity";
+import groq from "groq";
 import client from "/lib/sanity";
 
 export async function getBlogs() {
@@ -18,7 +18,7 @@ export async function getBlogs() {
 
 export async function getBlog({ slug }) {
   return client.fetch(
-    groq`*[_type == "blog" && slug.current == "${slug}"][0]{
+    groq`*[_type == "blog" && slug.current == $slug][0]{
           _id,
           title,
           "slug": slug.current,
@@ -27,7 +27,8 @@ export async function getBlog({ slug }) {
           "postImage": postImage.asset->url,
           "alt": postImage.alt,
           content,
-        }`
+        }`,
+    { slug }
   );
 }
 
@@ -96,7 +97,7 @@ export async function getPlaces() {
 
 export async function getPlace({ slug }) {
   return client.fetch(
-    groq`*[_type == "place" && slug.current == "${slug}"][0] {
+    groq`*[_type == "place" && slug.current == $slug][0] {
         _id,
         placeName,
         placeNamejp,
@@ -118,7 +119,8 @@ export async function getPlace({ slug }) {
         "countryjp":country[]->namejp,
         content,
         contentjp,
-      }`
+      }`,
+    { slug }
   );
 }
 
@@ -154,7 +156,7 @@ export async function getPackages() {
 
 export async function getPackage({ slug }) {
   return client.fetch(
-    groq`*[_type == "tourPackage" && slug.current == "${slug}"][0] {
+    groq`*[_type == "tourPackage" && slug.current == $slug][0] {
         _id,
         packageName,
         packageNamejp,
@@ -194,7 +196,8 @@ export async function getPackage({ slug }) {
         contentjp,
         inclusions,
         inclusionsjp
-      }`
+      }`,
+    { slug }
   );
 }
 
@@ -217,7 +220,7 @@ export async function getPlaceTypes() {
 
 export async function getPlaceType({ slug }) {
   return client.fetch(
-    groq`*[_type == "placeType" && slug.current == "${slug}"][0] {
+    groq`*[_type == "placeType" && slug.current == $slug][0] {
         _id,
         placeTypeName,
         placeTypeNamejp,
@@ -231,7 +234,8 @@ export async function getPlaceType({ slug }) {
         },
         content,
         contentjp,
-      }`
+      }`,
+    { slug }
   );
 }
 

@@ -1,12 +1,16 @@
+import { notFound } from "next/navigation";
 import { getBlog } from "/sanity/sanity-utils";
 import BlogContent from "../blogContent";
 
 const Blog = async ({ params }) => {
-  const slug = params.blog;
+  const { blog: slug } = await params;
   const blog = await getBlog({ slug });
+  if (!blog) {
+    notFound();
+  }
 
   const placeName =
-    Array.isArray(blog.place && blog.place) && blog.place.length > 0
+    Array.isArray(blog.place) && blog.place.length > 0
       ? blog.place.map((item) => item.toLowerCase())
       : "";
   return (
@@ -18,4 +22,4 @@ const Blog = async ({ params }) => {
 
 export default Blog;
 
-export const revalidate = 10;
+export const revalidate = 300;

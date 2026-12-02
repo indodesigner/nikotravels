@@ -66,4 +66,4 @@ export default async function ExploreJapan() {
   );
 }
 
-export const revalidate = 10;
+export const revalidate = 300;

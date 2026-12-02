@@ -27,9 +27,27 @@ import {
 } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-// import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePathname } from "next/navigation";
-// import ReCAPTCHA from "react-google-recaptcha";
+import { useRecaptchaSiteKey } from "@/components/providers";
+
+async function executeRecaptchaV3(siteKey) {
+  if (typeof window === "undefined" || !window.grecaptcha) {
+    throw new Error("reCAPTCHA is still loading. Please try again in a moment.");
+  }
+
+  return new Promise((resolve, reject) => {
+    window.grecaptcha.ready(() => {
+      window.grecaptcha
+        .execute(siteKey, { action: "contact" })
+        .then(resolve)
+        .catch(() =>
+          reject(
+            new Error("Could not complete reCAPTCHA verification. Please retry.")
+          )
+        );
+    });
+  });
+}
 
 export default function ContactForm({
   indianPackDetails,
@@ -38,23 +56,26 @@ export default function ContactForm({
   language,
   currentPack,
 }) {
+  const contextSiteKey = useRecaptchaSiteKey();
+  const siteKey = gCaptchaSiteKey || contextSiteKey;
+
   const [values, setValues] = useState({
     name: "",
     countryCode: "+91",
     phone: "",
     email: "",
-    selectedPackage: "No package selected",
-    date: null, // Add the date property
-    noOfAdults: 0, // Initialize slider value in the state
+    selectedPackage: null,
+    date: null,
+    noOfAdults: 0,
     noOfChildren: 0,
     message: "",
+    website: "",
   });
 
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [sentStatus, setSentStatus] = useState(false);
-
-  // const [expired, setExpired] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const nameInputRef = useRef(null);
   const phoneInputRef = useRef(null);
@@ -64,26 +85,26 @@ export default function ContactForm({
   const paxAdultInputRef = useRef(null);
   const paxChildrenInputRef = useRef(null);
 
-  const handleSubmit = async (e, captchaToken) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError("");
 
-    const errors = validate(values);
+    const validationErrors = validate(values);
 
-    if (errors && Object.keys(errors).length > 0) {
-      // Set errors state and focus on the first input field with an error
-      setErrors(errors);
-      if (errors.name) {
-        nameInputRef.current.focus();
-      } else if (errors.phone) {
-        phoneInputRef.current.focus();
-      } else if (errors.email) {
-        emailInputRef.current.focus();
-      } else if (errors.message) {
-        messageInputRef.current.focus();
-      } else if (errors.date) {
-        dateInputRef.current.focus();
-      } else if (errors.noOfAdults) {
-        paxAdultInputRef.current.focus();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      if (validationErrors.name) {
+        nameInputRef.current?.focus();
+      } else if (validationErrors.phone) {
+        phoneInputRef.current?.focus();
+      } else if (validationErrors.email) {
+        emailInputRef.current?.focus();
+      } else if (validationErrors.message) {
+        messageInputRef.current?.focus();
+      } else if (validationErrors.date) {
+        dateInputRef.current?.focus();
+      } else if (validationErrors.noOfAdults) {
+        paxAdultInputRef.current?.focus();
       }
 
       return;
@@ -92,90 +113,78 @@ export default function ContactForm({
     setErrors({});
     setLoading(true);
 
+    let captchaToken = null;
+    if (siteKey) {
+      try {
+        captchaToken = await executeRecaptchaV3(siteKey);
+      } catch (err) {
+        setSubmitError(err.message);
+        setLoading(false);
+        return;
+      }
+    }
+
     const formattedDate = values.date
       ? new Date(values.date).toISOString().split("T")[0]
       : null;
 
-    if (currentPack != null) {
-      try {
-        const dataToSend = {
-          name: values.name,
-          countryCode: values.countryCode,
-          phone: values.phone,
-          email: values.email,
-          selectedPackageName: currentPack.packageName,
-          selectedPackageSlug: currentPack.slug,
-          date: formattedDate, // Add the selected date
-          noOfAdults: values.noOfAdults,
-          noOfChildren: values.noOfChildren,
-          message: values.message,
-        };
+    const selectedPackageName =
+      currentPack != null
+        ? currentPack.packageName
+        : values.selectedPackage?.name || "";
+    const selectedPackageSlug =
+      currentPack != null
+        ? currentPack.slug
+        : values.selectedPackage?.slug || "";
 
-        const res = await fetch("/api/contact", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-          },
-          body: JSON.stringify(dataToSend),
+    const dataToSend = {
+      name: values.name,
+      countryCode: values.countryCode,
+      phone: values.phone,
+      email: values.email,
+      selectedPackageName,
+      selectedPackageSlug,
+      date: formattedDate,
+      noOfAdults: values.noOfAdults,
+      noOfChildren: values.noOfChildren,
+      message: values.message,
+      website: values.website,
+      captchaToken,
+    };
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(dataToSend),
+      });
+
+      if (res.ok) {
+        setValues({
+          name: "",
+          countryCode: "+91",
+          phone: "",
+          email: "",
+          selectedPackage: null,
+          date: null,
+          noOfAdults: 0,
+          noOfChildren: 0,
+          message: "",
+          website: "",
         });
-        if (res.ok) {
-          setValues({
-            name: "",
-            countryCode: "",
-            phone: "",
-            email: "",
-            selectedPackage: "",
-            date: "",
-            noOfAdults: "0",
-            noOfChildren: "0",
-            message: "",
-          });
-          setSentStatus(true);
-        }
-      } catch (err) {
-        console.log(err);
+        setDate(undefined);
+        setSentStatus(true);
+      } else {
+        const errorData = await res.json().catch(() => ({}));
+        setSubmitError(
+          errorData.message || "Failed to send enquiry. Please try again."
+        );
       }
-    } else {
-      try {
-        const { name, slug } = values.selectedPackage;
-
-        const dataToSend = {
-          name: values.name,
-          countryCode: values.countryCode,
-          phone: values.phone,
-          email: values.email,
-          selectedPackageName: name,
-          selectedPackageSlug: slug,
-          date: formattedDate, // Add the selected date
-          noOfAdults: values.noOfAdults,
-          noOfChildren: values.noOfChildren,
-          message: values.message,
-        };
-
-        const res = await fetch("/api/contact", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-          },
-          body: JSON.stringify(dataToSend),
-        });
-        if (res.ok) {
-          setValues({
-            name: "",
-            countryCode: "",
-            phone: "",
-            email: "",
-            selectedPackage: "",
-            date: "",
-            noOfAdults: "0",
-            noOfChildren: "0",
-            message: "",
-          });
-          setSentStatus(true);
-        }
-      } catch (err) {
-        console.log(err);
-      }
+    } catch (err) {
+      console.error(err);
+      setSubmitError("Network error. Please try again.");
     }
 
     setLoading(false);
@@ -534,7 +543,22 @@ export default function ContactForm({
         </div>
       </div>
       <hr className=" border-neutral-300 dark:border-neutral-700 border-opacity-50 dark:border-opacity-70" />
-      {/* <ReCAPTCHA sitekey={gCaptchaSiteKey} onChange={handleCaptchaChange} /> */}
+      <input
+        type="text"
+        name="website"
+        value={values.website}
+        onChange={handleChange}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
+      {submitError ? (
+        <Alert className="py-1 text-red-500 dark:text-red-400 max-w-md mx-auto">
+          <FaCircleExclamation />
+          <AlertTitle className="text-xs">{submitError}</AlertTitle>
+        </Alert>
+      ) : null}
       <div className="flex justify-center align-middle">
         <Button type="submit" disabled={loading}>
           {!loading ? (
@@ -562,6 +586,29 @@ export default function ContactForm({
           )}
         </Button>
       </div>
+      {siteKey ? (
+        <p className="text-[11px] text-center text-neutral-500 dark:text-neutral-400">
+          This site is protected by reCAPTCHA and the Google{" "}
+          <a
+            href="https://policies.google.com/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            Privacy Policy
+          </a>{" "}
+          and{" "}
+          <a
+            href="https://policies.google.com/terms"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            Terms of Service
+          </a>{" "}
+          apply.
+        </p>
+      ) : null}
     </form>
   );
 }

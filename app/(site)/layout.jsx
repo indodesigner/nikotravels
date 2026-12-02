@@ -1,4 +1,5 @@
 import { DM_Sans, Roboto } from "next/font/google";
+import Script from "next/script";
 import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 import Providers from "@/components/providers";
@@ -32,11 +33,17 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const recaptchaSiteKey = process.env.GOOGLE_RECAPTCHA_SITE_KEY || "";
+
   return (
-    <html lang="en" className={`${display.variable} ${primary.variable}`}>
+    <html
+      lang="en"
+      className={`${display.variable} ${primary.variable}`}
+      suppressHydrationWarning
+    >
       <body className="bg-neutral-50 dark:bg-neutral-900 min-h-screen bg-images">
         <div className="scroll-watcher"></div>
-        <Providers>
+        <Providers recaptchaSiteKey={recaptchaSiteKey}>
           <CountryProvider>
             <LanguageProvider>
               <SmoothScrolling>
@@ -52,6 +59,14 @@ export default function RootLayout({ children }) {
         {/* google analytics tags....................... */}
         <GoogleAnalytics gaId="G-0SH9RRRGYN" />
         <GoogleTagManager gtmId="GTM-53GRCD5N" />
+        {recaptchaSiteKey ? (
+          <Script
+            src={`https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(
+              recaptchaSiteKey
+            )}`}
+            strategy="afterInteractive"
+          />
+        ) : null}
       </body>
     </html>
   );

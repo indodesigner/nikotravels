@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export default async function PackagesTabContent({
+export default function PackagesTabContent({
   packages,
   heading,
   language,

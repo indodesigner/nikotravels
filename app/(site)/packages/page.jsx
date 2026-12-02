@@ -25,13 +25,6 @@ export default async function Packages() {
   const trendingIndia = indianPacks.filter((pack) => pack.isTrending);
   const trendingJapan = japanesePacks.filter((pack) => pack.isTrending);
 
-  // const popularIndia = indianPacks.filter((pack) => {
-  //   return pack.packageFilter && pack.packageFilter.includes("Popular");
-  // });
-  // const popularJapan = japanesePacks.filter((pack) => {
-  //   return pack.packageFilter && pack.packageFilter.includes("Popular");
-  // });
-
   const businessIndia = indianPacks.filter((pack) => pack.isBusiness);
   const businessJapan = japanesePacks.filter((pack) => pack.isBusiness);
 
@@ -43,8 +36,6 @@ export default async function Packages() {
           japanesePacks={japanesePacks}
           trendingIndia={trendingIndia}
           trendingJapan={trendingJapan}
-          // popularIndia={popularIndia}
-          // popularJapan={popularJapan}
           businessIndia={businessIndia}
           businessJapan={businessJapan}
           placeTypes={placeTypes}
@@ -71,4 +62,4 @@ export default async function Packages() {
   );
 }
 
-export const revalidate = 10;
+export const revalidate = 300;

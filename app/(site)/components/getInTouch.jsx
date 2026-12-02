@@ -1,4 +1,3 @@
-// import GetInTouchContent from "@/components/getInTouchContent";
 import ContactForm from "@/components/contactForm";
 import { BsXLg } from "react-icons/bs";
 import {

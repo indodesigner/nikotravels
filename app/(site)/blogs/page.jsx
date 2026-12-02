@@ -56,4 +56,4 @@ export default async function Blogs() {
   }
 }
 
-export const revalidate = 10;
+export const revalidate = 300;

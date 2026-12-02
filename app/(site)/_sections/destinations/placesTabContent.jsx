@@ -1,7 +1,7 @@
 import PlaceCard from "@/_sections/destinations/placeCard";
 import FadeUp from "@/components/animations/fadeUp";
 
-export default async function PlacesTabContent({ places, language }) {
+export default function PlacesTabContent({ places, language }) {
   return (
     <>
       <FadeUp delay="0.5">

@@ -52,5 +52,3 @@ export default function PackagesSection({ heading, packages, language }) {
     </div>
   );
 }
-
-export const revalidate = 10;

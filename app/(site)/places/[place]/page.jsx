@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import PlaceContent from "../placeContent";
 import { getPlace, getPackages } from "/sanity/sanity-utils";
 import GetCountry from "@/components/getCountry";
@@ -5,8 +6,11 @@ import Advertisement from "@/components/advertisement";
 import FadeUp from "@/components/animations/fadeUp";
 
 const Place = async ({ params }) => {
-  const slug = params.place;
+  const { place: slug } = await params;
   const place = await getPlace({ slug });
+  if (!place) {
+    notFound();
+  }
   const slides = place.placeImages;
 
   const packages = await getPackages(); //fetch places from sanity query can be fount in (sanity/sanity-utils.js)
@@ -47,4 +51,4 @@ const Place = async ({ params }) => {
 
 export default Place;
 
-export const revalidate = 10;
+export const revalidate = 300;

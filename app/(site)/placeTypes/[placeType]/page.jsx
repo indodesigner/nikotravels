@@ -1,12 +1,16 @@
+import { notFound } from "next/navigation";
 import PlaceTypeContent from "../placeTypeContent";
 import { getPlaceType, getPackages, getPlaces } from "/sanity/sanity-utils";
 import GetCountry from "@/components/getCountry";
 
 const PlaceType = async ({ params }) => {
-  const slug = params.placeType;
+  const { placeType: slug } = await params;
   const placeType = await getPlaceType({ slug });
-  const packages = await getPackages(); //fetch pacages from sanity query can be fount in (sanity/sanity-utils.js)
-  const places = await getPlaces(); //fetch places from sanity query can be fount in (sanity/sanity-utils.js)
+  if (!placeType) {
+    notFound();
+  }
+  const packages = await getPackages();
+  const places = await getPlaces();
 
   const relatedPacks = packages.filter((pack) => {
     return (
@@ -42,4 +46,4 @@ const PlaceType = async ({ params }) => {
 
 export default PlaceType;
 
-export const revalidate = 10;
+export const revalidate = 300;

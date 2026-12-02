@@ -4,34 +4,42 @@ export const validate = ({
   email,
   date,
   noOfAdults,
-  // noOfChildren,
-  // message,
 }) => {
   const errors = {};
-  if (!name || name.trim() === "") {
+
+  if (!name || typeof name !== "string" || name.trim() === "") {
     errors.name = "Name is required";
   }
-  if (!phone || phone.trim() === "") {
+
+  const normalizedPhone =
+    typeof phone === "string" ? phone.replace(/[\s()-]/g, "") : "";
+  if (!normalizedPhone) {
     errors.phone = "Phone number is required";
-  } else if (!/^\d{10}$/i.test(phone)) {
-    errors.phone = "Invalid phone number. Please enter a 10-digit number.";
+  } else if (!/^\d{10,11}$/.test(normalizedPhone)) {
+    errors.phone =
+      "Invalid phone number. Please enter a 10 to 11-digit number.";
   }
-  if (!email || email.trim() === "") {
+
+  if (!email || typeof email !== "string" || email.trim() === "") {
     errors.email = "Email is required";
-  } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i.test(email)) {
+  } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email.trim())) {
     errors.email = "Invalid email address";
   }
-  if (!date || date.trim() === "") {
+
+  if (!date || typeof date !== "string" || date.trim() === "") {
     errors.date = "Please pick a date";
   }
-  if (!noOfAdults || isNaN(Number(noOfAdults))) {
+
+  const adultsValid =
+    noOfAdults === "10+" ||
+    (noOfAdults !== "" &&
+      noOfAdults !== null &&
+      noOfAdults !== undefined &&
+      !Number.isNaN(Number(noOfAdults)) &&
+      Number(noOfAdults) >= 1);
+  if (!adultsValid) {
     errors.noOfAdults = "Number of travelers required";
   }
-  // if (!noOfChildren || isNaN(Number(noOfChildren))) {
-  //   errors.noOfChildren = "Number of travelers required";
-  // }
-  // if (!message || message.trim() === "") {
-  //   errors.message = "Message is required";
-  // }
+
   return errors;
 };

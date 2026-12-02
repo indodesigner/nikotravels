@@ -178,10 +178,10 @@ const packageContent = ({
 
             <div className="flex flex-wrap gap-1 mb-2">
               {tourPackage.placeTypes &&
-                tourPackage.placeTypes.map((item) => (
+                tourPackage.placeTypes.map((item, index) => (
                   <span
                     className="border border-neutral-400 dark:border-neutral-400 px-2 rounded-2xl"
-                    key={item._id}
+                    key={item._id || item.slug || index}
                   >
                     <h6 className="text-xs">
                       {language === "english"

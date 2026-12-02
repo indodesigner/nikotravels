@@ -15,3 +15,5 @@ export default async function AboutPage() {
     />
   );
 }
+
+export const revalidate = 300;

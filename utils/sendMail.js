@@ -1,6 +1,13 @@
 import sgMail from "@sendgrid/mail";
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
 export const sendEmail = async (response) => {
+  const apiKey = process.env.SENDGRID_API_KEY;
+  if (!apiKey) {
+    throw new Error("SENDGRID_API_KEY is not configured");
+  }
+
+  sgMail.setApiKey(apiKey);
+
   const {
     name,
     countryCode,
@@ -14,32 +21,34 @@ export const sendEmail = async (response) => {
     message,
   } = response;
 
-  const href = "https://www.nikotravels.com/packages/"; //change this to domain after hosting <<<<<<<important>
+  const packageBaseUrl = "https://www.nikotravels.com/packages/";
+  const packageName = selectedPackageName || "Not specified";
+  const packageLink = selectedPackageSlug
+    ? `${packageBaseUrl}${selectedPackageSlug}`
+    : "N/A";
+
+  const recipients = [
+    "webdesigner@indocosmo.com",
+    "sales@niko-inn.com",
+    "digitalmarketing@indocosmo.com",
+  ];
 
   const msg = {
-    to: [
-      "webdesigner@indocosmo.com",
-      "sales@niko-inn.com",
-      "digitalmarketing@indocosmo.com",
-    ],
+    to: recipients,
     from: "webdesigner@indocosmo.com",
     subject: `New Enquiry from ${name}`,
     text: `
             Name: ${name}
-            Phone: (${countryCode}) ${phone}
+            Phone: (${countryCode || ""}) ${phone}
             Email: ${email}
-            Interested Package: ${selectedPackageName}
-            Link to Pack: ${href}${selectedPackageSlug}
-            Preffered Date: ${date}
+            Interested Package: ${packageName}
+            Link to Pack: ${packageLink}
+            Preferred Date: ${date}
             No of Adults: ${noOfAdults}
-            No of Children: ${noOfChildren}
-            Message: ${message}`,
+            No of Children: ${noOfChildren ?? 0}
+            Message: ${message || ""}`,
   };
 
-  try {
-    await sgMail.send(msg);
-    console.log(`Email sent to ${to}`);
-  } catch (error) {
-    console.error(error);
-  }
+  await sgMail.send(msg);
+  console.log(`Email sent to ${recipients.join(", ")}`);
 };
