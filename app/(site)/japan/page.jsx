@@ -3,6 +3,8 @@ import {
   getPackages,
   getPlaces,
   getPlaceTypes,
+  getBlogs,
+  getAds,
 } from "/sanity/sanity-utils";
 import GetCountry from "@/components/getCountry";
 import HeroCarousel from "@/components/heroCarousel";
@@ -22,6 +24,8 @@ export default async function ExploreJapan() {
   const packs = await getPackages();
   const places = await getPlaces();
   const placeTypes = await getPlaceTypes();
+  const blogs = await getBlogs();
+  const ads = await getAds();
 
   const allPackages = packs.filter(
     (pack) => pack.country && pack.country.includes("Japan")
@@ -48,6 +52,14 @@ export default async function ExploreJapan() {
         secondSectionPackages={trendingPackages}
         businessPackages={businessPackages}
         places={placesJapan}
+        ads={ads}
+        blogs={blogs}
+        indianPackDetails={packs
+          .filter((pack) => pack.country && pack.country.includes("India"))
+          .map((item) => ({ name: item.packageName, slug: item.slug }))}
+        japanesePackDetails={packs
+          .filter((pack) => pack.country && pack.country.includes("Japan"))
+          .map((item) => ({ name: item.packageName, slug: item.slug }))}
       />
       <GetCountry country={null} />
     </div>

@@ -5,7 +5,7 @@ import PackagesSection from "@/_sections/packages/packagesHomeSection";
 import DestinationCategories from "@/components/destinationCategories";
 import { useLanguage } from "/contexts/languageContext";
 import GetInTouch from "@/components/getInTouch";
-import Advertisement from "@/components/advertisement";
+import AdContent from "@/components/adContent";
 import FadeUp from "@/components/animations/fadeUp";
 
 export default function CommonSections({
@@ -15,6 +15,10 @@ export default function CommonSections({
   secondSectionPackages,
   businessPackages,
   places,
+  ads,
+  blogs,
+  indianPackDetails,
+  japanesePackDetails,
 }) {
   const { language } = useLanguage();
   const headings = [
@@ -111,7 +115,7 @@ export default function CommonSections({
 
       <section className="container">
         <FadeUp delay="0.3">
-          <Advertisement language={language} />
+          <AdContent ads={ads} />
         </FadeUp>
       </section>
 
@@ -125,13 +129,17 @@ export default function CommonSections({
 
       <section className="container">
         <FadeUp delay="0.3">
-          <GetInTouch language={language} />
+          <GetInTouch
+            language={language}
+            indianPackDetails={indianPackDetails}
+            japanesePackDetails={japanesePackDetails}
+          />
         </FadeUp>
       </section>
 
       <section className="container">
         <FadeUp delay="0.3">
-          <BlogSection language={language} />
+          <BlogSection language={language} blogs={blogs} />
         </FadeUp>
       </section>
     </div>

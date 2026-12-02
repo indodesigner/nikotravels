@@ -17,7 +17,13 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const PlacesTabs = ({ indianPlaces, japanesePlaces, placeTypes }) => {
+const PlacesTabs = ({
+  indianPlaces,
+  japanesePlaces,
+  placeTypes,
+  indianPackDetails,
+  japanesePackDetails,
+}) => {
   const { language } = useLanguage();
 
   return (
@@ -122,7 +128,11 @@ const PlacesTabs = ({ indianPlaces, japanesePlaces, placeTypes }) => {
       </section>
       <section className="mt-8">
         <FadeUp delay="0.3">
-          <GetInTouch language={language} />
+          <GetInTouch
+            language={language}
+            indianPackDetails={indianPackDetails}
+            japanesePackDetails={japanesePackDetails}
+          />
         </FadeUp>
       </section>
     </>

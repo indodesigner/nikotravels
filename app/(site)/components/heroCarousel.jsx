@@ -1,8 +1,14 @@
 "use client";
+import dynamic from "next/dynamic";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Navigation, Autoplay, EffectFade } from "swiper/modules";
-import { Player, Controls } from "@lottiefiles/react-lottie-player";
 import LottieArrow from "/public/lottie/down-arrow.json";
+
+const Player = dynamic(
+  () =>
+    import("@lottiefiles/react-lottie-player").then((mod) => mod.Player),
+  { ssr: false }
+);
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";

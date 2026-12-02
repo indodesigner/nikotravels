@@ -17,6 +17,8 @@ const PackagesTabs = ({
   businessIndia,
   businessJapan,
   placeTypes,
+  indianPackDetails,
+  japanesePackDetails,
 }) => {
   const { language } = useLanguage();
 
@@ -118,7 +120,11 @@ const PackagesTabs = ({
       </section>
       <section className="mt-8">
         <FadeUp delay="0.3">
-          <GetInTouch language={language} />
+          <GetInTouch
+            language={language}
+            indianPackDetails={indianPackDetails}
+            japanesePackDetails={japanesePackDetails}
+          />
         </FadeUp>
       </section>
     </>

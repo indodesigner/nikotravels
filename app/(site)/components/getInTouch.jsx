@@ -1,7 +1,6 @@
 // import GetInTouchContent from "@/components/getInTouchContent";
 import ContactForm from "@/components/contactForm";
 import { BsXLg } from "react-icons/bs";
-import { getPackages } from "/sanity/sanity-utils";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,22 +11,11 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-const GetInTouch = async ({ language }) => {
-  const packages = await getPackages(); //fetch places from sanity query can be fount in (sanity/sanity-utils.js)
-  const indianPacks = packages.filter((pack) => {
-    return pack.country && pack.country.includes("India");
-  });
-  const japanesePacks = packages.filter((pack) => {
-    return pack.country && pack.country.includes("Japan");
-  });
-  const indianPackDetails = indianPacks.map((item) => ({
-    name: item.packageName,
-    slug: item.slug,
-  }));
-  const japanesePackDetails = japanesePacks.map((item) => ({
-    name: item.packageName,
-    slug: item.slug,
-  }));
+const GetInTouch = ({
+  language,
+  indianPackDetails = [],
+  japanesePackDetails = [],
+}) => {
   return (
     <div className="gradient-bg-light shadow-lg p-6 rounded-2xl">
       <h3 className="font-bold text-2xl mb-2">

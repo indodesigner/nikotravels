@@ -10,20 +10,21 @@ import React, {
 const LanguageContext = createContext();
 
 export const LanguageProvider = ({ children }) => {
-  // Check if window is defined (client side) before accessing localStorage
-  const initialLanguage =
-    typeof window !== "undefined"
-      ? localStorage.getItem("language") || "english"
-      : "english";
-
-  const [language, setLanguage] = useState(initialLanguage);
+  const [language, setLanguage] = useState("english");
+  const [hasLoadedLanguage, setHasLoadedLanguage] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      // Save the selected language to localStorage whenever it changes
-      localStorage.setItem("language", language);
+    const savedLanguage = localStorage.getItem("language");
+    if (savedLanguage === "english" || savedLanguage === "japanese") {
+      setLanguage(savedLanguage);
     }
-  }, [language]);
+    setHasLoadedLanguage(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hasLoadedLanguage) return;
+    localStorage.setItem("language", language);
+  }, [language, hasLoadedLanguage]);
 
   const toggleLanguage = () => {
     const newLanguage = language === "english" ? "japanese" : "english";

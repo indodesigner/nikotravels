@@ -48,6 +48,14 @@ export default async function Packages() {
           businessIndia={businessIndia}
           businessJapan={businessJapan}
           placeTypes={placeTypes}
+          indianPackDetails={indianPacks.map((item) => ({
+            name: item.packageName,
+            slug: item.slug,
+          }))}
+          japanesePackDetails={japanesePacks.map((item) => ({
+            name: item.packageName,
+            slug: item.slug,
+          }))}
         />
       </div>
 

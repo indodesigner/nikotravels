@@ -1,14 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getBlogs } from "/sanity/sanity-utils";
-import urlFor from "/utils/urlFor";
 import { LuImageOff, LuChevronRight } from "react-icons/lu";
 // import { PortableText } from "@portabletext/react";
 // import { RichTextComponents } from "/utils/RichTextComponents";
 import calculateDateTime from "/utils/calculateDateTime";
 
-export default async function BlogSection({ language }) {
-  const blogs = await getBlogs(); //fetch blogs from sanity query can be fount in (sanity/sanity-utils.js)
+export default function BlogSection({ language, blogs = [] }) {
   const showViewAllLink = blogs.length > 3;
 
   return (
@@ -40,7 +37,7 @@ export default async function BlogSection({ language }) {
               >
                 {blog.postImage ? (
                   <Image
-                    src={urlFor(blog.postImage).url()}
+                    src={blog.postImage}
                     width={500}
                     height={250}
                     alt={blog.alt}
@@ -87,5 +84,3 @@ export default async function BlogSection({ language }) {
     </>
   );
 }
-
-export const revalidate = 10;

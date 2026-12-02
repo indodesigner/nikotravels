@@ -1,5 +1,5 @@
 import PlacesTabs from "@/_sections/destinations/placesTabs";
-import { getPlaces, getPlaceTypes } from "/sanity/sanity-utils";
+import { getPlaces, getPlaceTypes, getPackages } from "/sanity/sanity-utils";
 import GetCountry from "@/components/getCountry";
 import Advertisement from "@/components/advertisement";
 import FadeUp from "@/components/animations/fadeUp";
@@ -14,6 +14,7 @@ export const metadata = {
 export default async function Places() {
   const places = await getPlaces(); //fetch places from sanity query can be fount in (sanity/sanity-utils.js)
   const placeTypes = await getPlaceTypes();
+  const packages = await getPackages();
 
   const indianPlaces = places.filter((place) => {
     return place.country && place.country.includes("India");
@@ -29,6 +30,12 @@ export default async function Places() {
           indianPlaces={indianPlaces}
           japanesePlaces={japanesePlaces}
           placeTypes={placeTypes}
+          indianPackDetails={packages
+            .filter((pack) => pack.country && pack.country.includes("India"))
+            .map((item) => ({ name: item.packageName, slug: item.slug }))}
+          japanesePackDetails={packages
+            .filter((pack) => pack.country && pack.country.includes("Japan"))
+            .map((item) => ({ name: item.packageName, slug: item.slug }))}
         />
       </div>
       <hr className="border-neutral-300 dark:border-neutral-700 border-opacity-50 dark:border-opacity-70 mt-2" />
