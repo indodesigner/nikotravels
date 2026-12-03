@@ -48,5 +48,3 @@ export default async function Places() {
     </>
   );
 }
-
-export const revalidate = 300;

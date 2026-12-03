@@ -1,9 +1,16 @@
 import { notFound } from "next/navigation";
 import PlaceContent from "../placeContent";
-import { getPlace, getPackages } from "/sanity/sanity-utils";
+import { getPlace, getPlaces, getPackages } from "/sanity/sanity-utils";
 import GetCountry from "@/components/getCountry";
 import Advertisement from "@/components/advertisement";
 import FadeUp from "@/components/animations/fadeUp";
+
+export async function generateStaticParams() {
+  const places = await getPlaces();
+  return places
+    .filter((place) => place?.slug)
+    .map((place) => ({ place: place.slug }));
+}
 
 const Place = async ({ params }) => {
   const { place: slug } = await params;
@@ -50,5 +57,3 @@ const Place = async ({ params }) => {
 };
 
 export default Place;
-
-export const revalidate = 300;

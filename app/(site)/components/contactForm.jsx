@@ -153,7 +153,7 @@ export default function ContactForm({
     };
 
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("/contact.php", {
         method: "POST",
         headers: {
           "content-type": "application/json",

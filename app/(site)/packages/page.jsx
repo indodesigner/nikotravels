@@ -61,5 +61,3 @@ export default async function Packages() {
     </>
   );
 }
-
-export const revalidate = 300;

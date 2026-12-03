@@ -1,6 +1,13 @@
 import { notFound } from "next/navigation";
-import { getBlog } from "/sanity/sanity-utils";
+import { getBlog, getBlogs } from "/sanity/sanity-utils";
 import BlogContent from "../blogContent";
+
+export async function generateStaticParams() {
+  const blogs = await getBlogs();
+  return blogs
+    .filter((blog) => blog?.slug)
+    .map((blog) => ({ blog: blog.slug }));
+}
 
 const Blog = async ({ params }) => {
   const { blog: slug } = await params;
@@ -21,5 +28,3 @@ const Blog = async ({ params }) => {
 };
 
 export default Blog;
-
-export const revalidate = 300;

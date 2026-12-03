@@ -1,8 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   /* config options here */
-  output: "standalone",
+  output: "export",
+  trailingSlash: true,
   images: {
+    unoptimized: true,
     // domains: ["cdn.sanity.io"],
     remotePatterns: [
       {

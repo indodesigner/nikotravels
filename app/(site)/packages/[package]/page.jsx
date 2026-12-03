@@ -1,9 +1,16 @@
 import { notFound } from "next/navigation";
-import { getPackage } from "/sanity/sanity-utils";
+import { getPackage, getPackages } from "/sanity/sanity-utils";
 import GetCountry from "@/components/getCountry";
 import PackageContent from "../packageContent";
 import Advertisement from "@/components/advertisement";
 import FadeUp from "@/components/animations/fadeUp";
+
+export async function generateStaticParams() {
+  const packages = await getPackages();
+  return packages
+    .filter((pack) => pack?.slug)
+    .map((pack) => ({ package: pack.slug }));
+}
 
 const TourPackage = async ({ params }) => {
   const { package: slug } = await params;
@@ -43,5 +50,3 @@ const TourPackage = async ({ params }) => {
 };
 
 export default TourPackage;
-
-export const revalidate = 300;
